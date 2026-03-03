@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dynamic Zone Group Manager</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="dynamicZoneGroupManager" class="dzgm-container">
+
+    <!-- Header -->
+    <div class="dzgm-header">
+        <div class="dzgm-header-left">
+            <svg class="dzgm-logo" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0078d4" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20M2 12h20"/>
+            </svg>
+            <div>
+                <h1>Dynamic Zone Group Manager</h1>
+                <p class="dzgm-subtitle">Automatically swap device groups based on zone location</p>
+            </div>
+        </div>
+        <span class="dzgm-badge">POC v1.2</span>
+    </div>
+
+    <!-- Step 1: Select Device -->
+    <div class="dzgm-section">
+        <div class="dzgm-section-header">
+            <div class="dzgm-step-indicator">
+                <span class="dzgm-step-num">1</span>
+                <span>Create Routing Rules</span>
+            </div>
+            <div class="dzgm-btn-group">
+                <button class="dzgm-btn dzgm-btn-outline" onclick="dzgm.addRule()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add Rule
+                </button>
+                <button class="dzgm-btn dzgm-btn-primary" onclick="dzgm.saveConfig()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    Save
+                </button>
+            </div>
+        </div>
+        <div class="dzgm-section-body" id="rulesContainer">
+            <div class="dzgm-empty" id="noRulesMsg">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <p>No routing rules configured yet.</p>
+                <p class="dzgm-empty-hint">Click <strong>"+ Add Rule"</strong> above to set up your first zone-to-group mapping.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2: Device Status -->
+    <div class="dzgm-section">
+        <div class="dzgm-section-header">
+            <div class="dzgm-step-indicator">
+                <span class="dzgm-step-num">2</span>
+                <span>Device Status Dashboard</span>
+            </div>
+            <button class="dzgm-btn dzgm-btn-outline" onclick="dzgm.refreshStatus()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                Refresh
+            </button>
+        </div>
+        <div class="dzgm-section-body">
+            <div id="statusContainer">
+                <div class="dzgm-loading"><span class="dzgm-spinner"></span> Loading devices...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 3: Sync -->
+    <div class="dzgm-section dzgm-section-sync">
+        <div class="dzgm-section-header">
+            <div class="dzgm-step-indicator">
+                <span class="dzgm-step-num">3</span>
+                <span>Check &amp; Sync</span>
+            </div>
+            <div class="dzgm-btn-group">
+                <button id="btnSync" class="dzgm-btn dzgm-btn-success" onclick="dzgm.checkAndSync()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    Run Sync Now
+                </button>
+                <button id="btnAutoSync" class="dzgm-btn dzgm-btn-outline" onclick="dzgm.toggleAutoSync()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Auto-Sync: Off
+                </button>
+            </div>
+        </div>
+        <div class="dzgm-section-body">
+            <p class="dzgm-sync-desc">Checks each device's last GPS position against configured zones and swaps group membership if needed.</p>
+            <div class="dzgm-log-toggle">
+                <button id="btnSimpleView" class="dzgm-toggle-btn dzgm-toggle-active" onclick="dzgm.setLogView('simple')">Simple View</button>
+                <button id="btnAdvancedView" class="dzgm-toggle-btn" onclick="dzgm.setLogView('advanced')">Advanced View</button>
+            </div>
+            <div id="simpleLog" class="dzgm-simple-log">
+                <div class="dzgm-simple-entry dzgm-simple-info">Ready to go! Set up your rules above, then click <strong>Run Sync Now</strong>.</div>
+            </div>
+            <div id="activityLog" class="dzgm-log" style="display:none;">
+                <div class="dzgm-log-entry"><span class="dzgm-log-time">[--:--:--]</span> <span class="dzgm-log-info">Ready. Click "Run Sync Now" to begin.</span></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

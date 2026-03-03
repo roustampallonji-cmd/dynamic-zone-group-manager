@@ -1,0 +1,16 @@
+{
+  "name": "Dynamic Zone Group Manager - Github",
+  "supportEmail": "roustampallonji@geotab.com",
+  "version": "1.3.0",
+  "items": [
+    {
+      "url": "https://roustampallonji.github.io/dynamic-zone-group-manager/app.html",
+      "path": "AdministrationLink/",
+      "menuName": {
+        "en": "Zone Group Manager (GitHub)"
+      },
+      "icon": "https://cdn-icons-png.flaticon.com/512/684/684908.png"
+    }
+  ],
+  "isSigned": false
+}
